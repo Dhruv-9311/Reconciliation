@@ -16,6 +16,10 @@ const gstr2bSchema = new mongoose.Schema({
     type: Date,
     required: true
   },
+  taxableValue: {
+    type: Number,
+    default: 0
+  },
 
   igst: {
     type: Number,

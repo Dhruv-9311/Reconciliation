@@ -20,5 +20,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/purchase", purchaseRoutes);
 app.use("/api/gstr2b", gstr2bRoutes);
 app.use("/api/reconcile", reconcileRoutes);
+app.use("/api/reconcile", require("./Routes/reconcileResultsRoutes"));
 
 module.exports = app;

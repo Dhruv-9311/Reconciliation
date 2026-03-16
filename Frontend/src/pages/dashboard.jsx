@@ -6,6 +6,8 @@ function Dashboard(){
 
   const [purchaseFile,setPurchaseFile] = useState(null);
   const [gstrFile,setGstrFile] = useState(null);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
 
   const token = localStorage.getItem("token");
 
@@ -13,23 +15,22 @@ function Dashboard(){
 
     const formData = new FormData();
     formData.append("file",purchaseFile);
+    setMessage("");
+    setMessageType("");
 
     try{
 
       const res = await axios.post(
-        "http://localhost:5000/api/purchase/upload",
-        formData,
-        {
-          headers:{
-            Authorization:`Bearer ${token}`
-          }
-        }
+        "http://localhost:8000/api/purchase/upload",
+        formData
       );
 
-      alert(res.data.message);
+      setMessage(res.data.message);
+      setMessageType("success");
 
     }catch(err){
-      alert("Purchase upload failed");
+      setMessage("Purchase upload failed");
+      setMessageType("error");
     }
   };
 
@@ -37,23 +38,42 @@ function Dashboard(){
 
     const formData = new FormData();
     formData.append("file",gstrFile);
+    setMessage("");
+    setMessageType("");
 
     try{
 
       const res = await axios.post(
-        "http://localhost:5000/api/gstr2b/upload",
-        formData,
-        {
-          headers:{
-            Authorization:`Bearer ${token}`
-          }
-        }
+        "http://localhost:8000/api/gstr2b/upload",
+        formData
       );
 
-      alert(res.data.message);
+      setMessage(res.data.message);
+      setMessageType("success");
 
     }catch(err){
-      alert("GSTR2B upload failed");
+      setMessage("GSTR2B upload failed");
+      setMessageType("error");
+    }
+  };
+
+  const runReconciliation = async () => {
+    setMessage("");
+    setMessageType("");
+
+    try{
+
+      const res = await axios.post(
+        "http://localhost:8000/api/reconcile/run",
+        {}
+      );
+
+      setMessage(res.data.message);
+      setMessageType("success");
+
+    }catch(err){
+      setMessage("Reconciliation failed");
+      setMessageType("error");
     }
   };
 
@@ -63,6 +83,11 @@ function Dashboard(){
         <div>
           <h1 className="dashboard-title">Dashboard</h1>
           <p className="dashboard-welcome">Welcome to GSTR-2B Reconciliation System</p>
+          {message && (
+            <div className={`message ${messageType}`}>
+              {message}
+            </div>
+          )}
         </div>
         <button onClick={() => {
           localStorage.removeItem("token");
@@ -126,7 +151,8 @@ function Dashboard(){
         <div className="dashboard-card">
           <h3>🔍 Reconciliation Results</h3>
           <p>View detailed reconciliation results and reports.</p>
-          <button className="view-button">View Results</button>
+          <button onClick={runReconciliation} className="view-button">Run Reconciliation</button>
+          <button onClick={() => window.location.href = "/reconciliation"} className="view-button">View Results</button>
         </div>
       </div>
     </div>

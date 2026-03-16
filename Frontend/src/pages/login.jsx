@@ -6,6 +6,7 @@ function Login(){
 
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
+  const [error,setError] = useState("");
 
   const handleLogin = async (e)=>{
     
@@ -20,12 +21,10 @@ function Login(){
 
       localStorage.setItem("token",res.data.token);
 
-      alert("Login successful");
-
       window.location.href = "/dashboard";
 
     }catch(err){
-      alert(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.message || "Login failed");
     }
   };
 
@@ -36,6 +35,12 @@ function Login(){
       <div className="auth-card">
 
         <h2>Login</h2>
+
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="auth-form">
 
